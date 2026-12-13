@@ -10,6 +10,7 @@ AsyncSessionLocal = async_sessionmaker(engine, expire_on_commit=False)
 
 class Base(DeclarativeBase):
     """앱 DB(money_news) ORM 모델의 공통 베이스. Alembic 이 이 metadata 로 스키마를 비교한다."""
+
     metadata = MetaData(
         naming_convention={
             "ix": "ix_%(table_name)s_%(column_0_name)s",
