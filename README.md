@@ -9,7 +9,8 @@
 | `client/`     | 웹 클라이언트                            | React + Vite + TypeScript  | 5173 |
 | `app-server/` | 뉴스 · 사용자 행동 · 카테고리 추천 API   | FastAPI, SQLAlchemy(async) | 8000 |
 | `llm-server/` | LLM 호출(요약 · 분류 등) 작업 처리       | FastAPI, SQLAlchemy(async) | 8001 |
-| `db/`         | Postgres 16 (`money_news`, 두 서버 공용) | postgres:16-alpine         | 5432 |
+| `news-crawler/` | 뉴스 수집 워커(Google News RSS, 1시간 주기) | asyncio, httpx, trafilatura | —  |
+| `db/`         | Postgres 16 (`money_news`, 공용)         | postgres:16-alpine         | 5432 |
 
 app-server 와 llm-server 는 공유 작업 테이블 + HTTP 깨우기 + 3초 폴링으로 비동기 연동한다.
 자세한 설계는 [docs/async_llm_jobs.md](docs/async_llm_jobs.md).
@@ -20,7 +21,9 @@ app-server 와 llm-server 는 공유 작업 테이블 + HTTP 깨우기 + 3초 �
 cp .env.example .env                          # compose 변수 (POSTGRES_*)
 cp app-server/.env.example app-server/.env    # 서버별 설정
 cp llm-server/.env.example llm-server/.env
+cp news-crawler/.env.example news-crawler/.env
 docker compose up --build
+docker compose exec app-server alembic upgrade head   # 테이블 생성(처음 한 번, 스키마가 바뀔 때마다)
 ```
 
 - 클라이언트: http://localhost:5173 (`/api/*` 는 app-server 로 프록시)
@@ -36,9 +39,11 @@ DB 초기화 스크립트(`db/initdb/`)는 볼륨이 비어 있을 때만 돈다
 
 ```bash
 docker compose up -d db                         # DB 만 컨테이너로
-# app-server/.env, llm-server/.env 는 위에서 만든 것을 그대로 쓴다(localhost 기준)
+# 서버별 .env 는 위에서 만든 것을 그대로 쓴다(localhost 기준)
 
 cd app-server && uv sync && uv run uvicorn app.main:app --reload --port 8000
 cd llm-server && uv sync && uv run uvicorn app.main:app --reload --port 8001
+cd app-server && uv run alembic upgrade head      # 테이블 생성
+cd news-crawler && uv sync && uv run python -m app.main          # 워커 (--once: 한 회차만)
 cd client && npm install && npm run dev
 ```

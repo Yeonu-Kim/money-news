@@ -45,3 +45,4 @@ docs/adr/NNNN-<task>/
 | [0003](0003-merge-app-llm-database.md)           | app-server · llm-server DB 통합 | 수정 | 2026-12-13 |
 | [0004](0004-ci-lint-test.md)                     | CI 에 lint · test 추가          | 추가 | 2026-12-13 |
 | [0005](0005-remove-secret-defaults.md)           | 비밀값 기본값 제거              | 수정 | 2026-12-13 |
+| [0006](0006-news-crawler-sector.md)              | 뉴스 크롤러 섹터 (Google News RSS) | 추가 | 2026-12-13 |

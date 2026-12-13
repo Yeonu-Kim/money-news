@@ -2,7 +2,7 @@
 
 > 상태: **초안** — 확정되는 결정은 ADR(`docs/adr/`)로 고정한다.
 > 작성일: 2026-12-13
-> 섹터별 상세: [client](client.md) · [app-server](app-server.md) · [llm-server](llm-server.md) · [db](db.md)
+> 섹터별 상세: [client](client.md) · [app-server](app-server.md) · [llm-server](llm-server.md) · [news-crawler](news-crawler.md) · [db](db.md)
 
 ## 1. 한 줄 정의
 
@@ -18,6 +18,8 @@ flowchart LR
   A -->|앱 테이블<br/>INSERT llm_jobs · sinked_at 갱신| DB[(money_news)]
   L[llm-server<br/>FastAPI :8001] -->|llm_jobs claim / 마감| DB
   L -->|HTTP| P[LLM 공급자]
+  N[news-crawler<br/>워커] -->|INSERT news rawed| DB
+  N -->|HTTP| G[Google News RSS<br/>언론사 페이지]
   A -.->|POST /internal/wake| L
   L -.->|POST /internal/llm/wake| A
 ```
@@ -31,7 +33,8 @@ flowchart LR
 | client | 화면, 사용자 입력, 행동 이벤트 전송 | 없음 (브라우저 상태만) | llm-server 직접 호출 |
 | app-server | 인증 · 뉴스 조회 · 행동 로그 · 추천 API, LLM 작업 등록/결과 반영 | 앱 테이블 전체, `llm_jobs` 의 `sinked_at` · `apply_attempts` | LLM 호출, `llm_jobs.status` 변경 |
 | llm-server | LLM 작업 claim · 호출 · 재시도 · 마감 | `llm_jobs` (위 두 컬럼 제외) | 앱 테이블 접근, 사용자 요청 처리 |
-| db | DB · 롤 초기화 | — | 테이블 스키마 (각 서버 Alembic 소유) |
+| news-crawler | 1시간마다 Google News RSS 수집 · 본문 추출 → `news` INSERT(`rawed`) | 없음 (`news` 에 INSERT · SELECT 만) | 스키마 변경, `news` UPDATE · DELETE, 다른 테이블 접근 |
+| db | DB · 롤 초기화 | — | 테이블 스키마 (app-server Alembic 이 전부 소유) |
 
 ## 4. 서버 간 계약
 
@@ -42,7 +45,7 @@ flowchart LR
 
 ## 5. 주요 데이터 흐름 (예정)
 
-1. **수집**: app-server 가 뉴스를 수집해 앱 테이블에 저장 (수집 방식은 미정 → ADR 필요).
+1. **수집**: news-crawler 가 키워드별 Google News RSS 를 1시간마다 읽고 언론사 본문을 받아 `news` 에 `rawed` 로 저장한다([news-crawler.md](news-crawler.md)).
 2. **요약 · 분류 요청**: 새 뉴스마다 `llm_jobs` 에 작업 INSERT → llm-server 깨우기.
 3. **LLM 처리**: llm-server 가 claim → 호출 → `done`/`dead` → app-server 깨우기.
 4. **반영**: app-server apply consumer 가 결과를 앱 테이블(요약 · 카테고리)에 옮기고 같은 트랜잭션에서 `sinked_at` 기록.
@@ -50,7 +53,7 @@ flowchart LR
 
 ## 6. 공통 패턴: signal / consumer / trigger
 
-두 서버 모두 `app/core/signals.py` 의 같은 골격을 쓴다 (코드는 섹터별 복사본).
+파이썬 섹터(app-server · llm-server · news-crawler) 모두 `app/core/signals.py` 의 같은 골격을 쓴다 (코드는 섹터별 복사본).
 
 - **signal**: `asyncio.Event`. 켜짐/꺼짐만, 여러 번 켜도 하나로 합쳐짐.
 - **consumer**: signal 이 켜지면 `run_once` 실행. 최소 간격 · 타임아웃 · 예외 격리.
@@ -58,7 +61,6 @@ flowchart LR
 
 ## 7. 미정 사항 (ADR 후보)
 
-- 뉴스 수집 방식(크롤러 / RSS / 외부 API)과 위치
 - 인증 방식(JWT, 세션)
 - 추천 알고리즘과 계산 시점(요청 시 / 배치)
 - 배포 형태(docker-compose, 단일 호스트 여부)
