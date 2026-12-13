@@ -40,7 +40,7 @@ git status --short --untracked-files=all
 기준 (위가 우선):
 
 1. **목적** — 기능 추가 / 버그 수정 / 리팩터 / 문서 / 설정 · 하네스가 섞이지 않게.
-2. **섹터** — `client` · `app-server` · `llm-server` · `db` · `docs` · `harness`(`.claude/`, `CLAUDE.md`). 같은 기능이 여러 섹터에 걸치면 섹터별로 나누되, 계약(스키마 · 엔드포인트)을 먼저 커밋한다.
+2. **섹터** — `client` · `app-server` · `llm-server` · `news-crawler` · `db` · `docs` · `harness`(`.claude/`, `CLAUDE.md`). 같은 기능이 여러 섹터에 걸치면 섹터별로 나누되, 계약(스키마 · 엔드포인트)을 먼저 커밋한다.
 3. **의존 순서** — 각 커밋 시점에 코드가 import · lint 가 깨지지 않도록 순서를 정한다(core → module → router 등록 → 테스트 → 문서).
 
 같이 가야 하는 것:
@@ -59,6 +59,6 @@ git status --short --untracked-files=all
 ```
 
 - type: `feat` `fix` `refactor` `test` `docs` `chore` `build` `perf`
-- scope: `client` `app-server` `llm-server` `db` `docs` `harness` (둘 이상이면 가장 중심인 것 하나)
+- scope: `client` `app-server` `llm-server` `news-crawler` `db` `docs` `harness` (둘 이상이면 가장 중심인 것 하나)
 - 저장소의 기존 커밋 스타일(이모지 등)이 확고하면 그것을 따른다.
 - 시스템/하네스가 지정한 Co-Authored-By 등 트레일러가 있으면 메시지 끝에 붙인다.
