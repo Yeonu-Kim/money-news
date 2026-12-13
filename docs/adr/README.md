@@ -43,3 +43,4 @@ docs/adr/NNNN-<task>/
 | [0001](0001-ai-dev-harness.md)                   | AI 개발 하네스와 ADR 체계       | 추가 | 2026-12-13 |
 | [0002](0002-server-required-settings-and-env.md) | 서버 설정 필수값과 서버별 .env  | 수정 | 2026-12-13 |
 | [0003](0003-merge-app-llm-database.md)           | app-server · llm-server DB 통합 | 수정 | 2026-12-13 |
+| [0004](0004-ci-lint-test.md)                     | CI 에 lint · test 추가          | 추가 | 2026-12-13 |
