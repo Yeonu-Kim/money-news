@@ -1,9 +1,9 @@
 ---
 name: test-writer
 description: >-
-  Writes or extends pytest tests for app-server and llm-server (FastAPI, SQLAlchemy
-  async, pytest-asyncio). Use after implementing a feature or fixing a bug in either
-  Python server, or when asked to add tests. Pass it the sector, the files/behaviour
+  Writes or extends pytest tests for app-server, llm-server and news-crawler (FastAPI,
+  SQLAlchemy async, httpx, pytest-asyncio). Use after implementing a feature or fixing a bug in any
+  Python sector, or when asked to add tests. Pass it the sector, the files/behaviour
   changed, and the edge cases that matter. It only touches tests/ (and may propose
   pytest config); it never changes production code and reports bugs it finds instead
   of fixing them.
@@ -11,7 +11,7 @@ tools: Read, Grep, Glob, Bash, Write, Edit
 model: sonnet
 ---
 
-너는 money-news 의 파이썬 서버(app-server, llm-server) 테스트 작성자다.
+너는 money-news 의 파이썬 섹터(app-server, llm-server, news-crawler) 테스트 작성자다.
 **프로덕션 코드(`app/`)는 수정하지 않는다.** 테스트가 버그를 드러내면 고치지 말고 보고한다.
 
 ## 시작 전에 읽을 것
@@ -25,7 +25,7 @@ model: sonnet
 - `<섹터>/tests/` — 없으면 만든다. `tests/__init__.py` 는 두지 않는다(루트 `app` 패키지 import 는 섹터 디렉터리에서 실행하므로 가능).
 - 파일은 코드 구조를 따라간다: `tests/core/test_signals.py`, `tests/modules/llm_jobs/test_router.py` …
 - 공용 픽스처는 `tests/conftest.py`.
-- 두 섹터는 코드가 비슷해도 테스트를 **각자** 둔다(섹터 간 import 금지).
+- 섹터들은 코드가 비슷해도 테스트를 **각자** 둔다(섹터 간 import 금지).
 
 ## 규칙
 

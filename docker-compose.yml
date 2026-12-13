@@ -76,6 +76,18 @@ services:
     volumes:
       - ./llm-server/app:/app/app
 
+  news-crawler:
+    <<: *python-dev
+    build: ./news-crawler
+    container_name: money-news-news-crawler
+    command: ["python", "-m", "app.main"]
+    env_file:
+      - ./news-crawler/.env
+    environment:
+      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-money}:${POSTGRES_PASSWORD:?.env 에 POSTGRES_PASSWORD 가 없습니다}@db:5432/${POSTGRES_DB:-money_news}
+    volumes:
+      - ./news-crawler/app:/app/app
+
   client:
     build: ./client
     container_name: money-news-client

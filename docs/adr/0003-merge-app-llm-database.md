@@ -43,3 +43,13 @@
 - 참고: 남은 참조 grep 결과 `LLM_DATABASE_URL` 은 `docs/adr/0002` 의 과거 기록에만 있다(기록 불변이라 의도적으로 유지).
 - 남은 일: 마이그레이션 소유가 미정이다. 같은 DB 에 Alembic 을 하나 둘지(app-server 가 `llm_jobs` 포함 전체 소유), 서버별로 둘지(`version_table` 분리) 첫 마이그레이션 전에 정해야 한다.
 - 남은 일: 이미 떠 있는 compose 볼륨에는 `money_news_llm` DB 가 남아 있을 수 있다. 필요하면 사용자가 직접 정리한다.
+
+## 2026-12-13 — 마이그레이션 소유 결정: app-server 의 Alembic 하나
+
+앞선 기록의 "남은 일(마이그레이션 소유 미정)"을 사용자가 선택해 정했다.
+
+- 결정: app-server 의 Alembic 하나가 `money_news` 의 **모든** 스키마(`llm_jobs` 포함)를 소유한다. 버전 테이블은 기본 `alembic_version`. llm-server 와 news-crawler 는 ORM/Table 정의만 두고 테이블을 만들거나 바꾸지 않는다.
+- 기각한 대안: 서버별 Alembic + 별도 `version_table`.
+- 이유: 마이그레이션 진입점이 하나가 된다. 대가는 `llm_jobs` 스키마를 바꿀 때도 app-server 리비전이 필요하다는 점이다.
+- `docs/architecture/db.md` §1, `app-server/CLAUDE.md` "마이그레이션", 루트 `CLAUDE.md` 경계 규칙에 반영됨(0006 작업에서 함께 갱신).
+- 남은 일: `llm_jobs` 테이블은 아직 만들지 않았다. 해당 리비전은 LLM 연동 때 추가한다.

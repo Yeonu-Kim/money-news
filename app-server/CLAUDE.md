@@ -9,7 +9,16 @@
 uv run ruff format . && uv run ruff check .
 uv run pytest
 uv run uvicorn app.main:app --reload --port 8000
+uv run alembic revision --autogenerate --rev-id <NNNN> -m "<설명>"   # 리비전 생성 (ID 는 4자리 연번)
+uv run alembic upgrade head                          # 실행은 사용자가 요청할 때만
 ```
+
+## 마이그레이션 (DB 전체의 유일한 주인)
+
+- DB(`money_news`) 스키마는 이 서버의 Alembic(`alembic/`) 하나가 전부 소유한다. `llm_jobs` 도 포함한다. llm-server · news-crawler 는 스키마를 만들거나 바꾸지 않는다.
+- ORM 모델은 `app.core.database.Base` 를 상속하고, 새 모델 모듈은 `alembic/env.py` 에 import 해 metadata 에 올린다.
+- 제약 · 인덱스 이름은 `Base.metadata` 의 naming convention 을 따른다. autogenerate 결과는 반드시 읽고 고친다.
+- `news` 를 바꾸면 news-crawler 의 Table 미러(`news-crawler/app/modules/crawl/repository.py`)도 함께 맞춘다.
 
 ## 구조 규칙
 

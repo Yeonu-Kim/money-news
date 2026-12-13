@@ -22,7 +22,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        sector: [app-server, llm-server]
+        sector: [app-server, llm-server, news-crawler]
     defaults:
       run:
         working-directory: ${{ matrix.sector }}
