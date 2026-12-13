@@ -1,13 +1,14 @@
 from functools import lru_cache
 
+from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
-    DATABASE_URL: str
-    INTERNAL_API_KEY: str
+    DATABASE_URL: str = Field(min_length=1)
+    INTERNAL_API_KEY: str = Field(min_length=1)
 
     LLM_SERVER_URL: str = "http://localhost:8001"
     WAKE_TIMEOUT_SECONDS: float = 3.0

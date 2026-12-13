@@ -12,4 +12,3 @@ Postgres 16(`postgres:16-alpine`) 초기화 스크립트(`initdb/`). `docker-com
 - DB 이름 · 계정은 `.env` / `docker-compose.yml` 의 `POSTGRES_*` 변수로 받는다. 하드코딩하지 않는다.
 - 마이그레이션 소유(같은 DB 에 Alembic 을 하나 둘지, 서버별로 둘지)는 **미정**이다. 첫 마이그레이션 전에 정하고 ADR 로 남긴다.
 - 스키마를 바꾸면 `docs/architecture/db.md` 를 갱신하고 ADR을 남긴다.
-- 실제 비밀번호를 커밋하지 않는다. 로컬 기본값(`money/money`)만 허용.

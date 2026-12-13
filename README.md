@@ -20,11 +20,8 @@ app-server 와 llm-server 는 공유 작업 테이블 + HTTP 깨우기 + 3초 �
 cp .env.example .env                          # compose 변수 (POSTGRES_*)
 cp app-server/.env.example app-server/.env    # 서버별 설정
 cp llm-server/.env.example llm-server/.env
-# 두 서버 .env 의 INTERNAL_API_KEY 를 같은 무작위 값으로 바꾼다
 docker compose up --build
 ```
-
-`DATABASE_URL`, `INTERNAL_API_KEY` 는 필수다. 기본값이 없어서 빠지면 서버가 뜨지 않는다.
 
 - 클라이언트: http://localhost:5173 (`/api/*` 는 app-server 로 프록시)
 - app-server: http://localhost:8000/docs

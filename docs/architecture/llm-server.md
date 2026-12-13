@@ -57,19 +57,19 @@ app/
 
 ## 5. 실패 처리
 
-| 상황 | 처리 |
-| --- | --- |
-| 공급자 일시 오류(429, 5xx, 타임아웃) | `failed`, 백오프 후 재시도 |
-| 응답 파싱 실패 | `failed` (재시도로 해결될 수 있음) |
-| 입력 자체가 잘못됨 | 즉시 `dead` (재시도 무의미) |
-| `attempt_count >= LLM_JOB_MAX_ATTEMPTS` | `dead` |
+| 상황                                    | 처리                               |
+| --------------------------------------- | ---------------------------------- |
+| 공급자 일시 오류(429, 5xx, 타임아웃)    | `failed`, 백오프 후 재시도         |
+| 응답 파싱 실패                          | `failed` (재시도로 해결될 수 있음) |
+| 입력 자체가 잘못됨                      | 즉시 `dead` (재시도 무의미)        |
+| `attempt_count >= LLM_JOB_MAX_ATTEMPTS` | `dead`                             |
 
 `dead` 도 앱에 전달된다 — 앱은 "요약 불가" 상태를 사용자에게 보여줄 수 있어야 한다.
 
 ## 6. 보안 · 관측
 
 - `LLM_API_KEY` 는 이 서버에만. 로그에 키 · 프롬프트 전문을 남기지 않는다(DEBUG 제외).
-- 설정은 `Settings`(환경변수 > `llm-server/.env`, 템플릿 `.env.example`). `DATABASE_URL`(app-server 와 같은 DB), `INTERNAL_API_KEY`(app-server 와 같은 값)는 필수로 기본값이 없다.
+- 설정은 `Settings`(환경변수 > `llm-server/.env`, 템플릿 `.env.example`). `DATABASE_URL`(app-server 와 같은 DB), `INTERNAL_API_KEY`(app-server 와 같은 값), `LLM_API_KEY` 는 필수로 기본값이 없고 빈 값도 거부한다.
 - (예정) job 별 토큰 사용량 · 지연시간을 `llm_jobs` 컬럼 또는 별도 테이블에 기록해 비용 추적.
 
 ## 7. 테스트

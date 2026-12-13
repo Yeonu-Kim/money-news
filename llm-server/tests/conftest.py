@@ -9,7 +9,8 @@ import os
 
 TEST_INTERNAL_KEY = "test-internal-key"
 
-os.environ["DATABASE_URL"] = "postgresql+asyncpg://test:test@localhost:5432/test"
+os.environ["DATABASE_URL"] = "postgresql+asyncpg://test@localhost:5432/test"
 
 os.environ["INTERNAL_API_KEY"] = TEST_INTERNAL_KEY
+os.environ["LLM_API_KEY"] = "test-llm-key"
 os.environ["LLM_POLLER_ENABLED"] = "false"
