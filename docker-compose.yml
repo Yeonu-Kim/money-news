@@ -1,0 +1,95 @@
+x-python-dev: &python-dev
+  restart: unless-stopped
+  depends_on:
+    db:
+      condition: service_healthy
+
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: money-news-db
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-money}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?.env 에 POSTGRES_PASSWORD 가 없습니다}
+      POSTGRES_DB: ${POSTGRES_DB:-money_news}
+    ports:
+      - "5432:5432"
+    volumes:
+      - money-news-pgdata:/var/lib/postgresql/data
+      - ./db/initdb:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "pg_isready -U ${POSTGRES_USER:-money} -d ${POSTGRES_DB:-money_news}",
+        ]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  app-server:
+    <<: *python-dev
+    build: ./app-server
+    container_name: money-news-app-server
+    command:
+      [
+        "uvicorn",
+        "app.main:app",
+        "--host",
+        "0.0.0.0",
+        "--port",
+        "8000",
+        "--reload",
+      ]
+    env_file:
+      - ./app-server/.env
+    environment:
+      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-money}:${POSTGRES_PASSWORD:?.env 에 POSTGRES_PASSWORD 가 없습니다}@db:5432/${POSTGRES_DB:-money_news}
+      LLM_SERVER_URL: http://llm-server:8000
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./app-server/app:/app/app
+
+  llm-server:
+    <<: *python-dev
+    build: ./llm-server
+    container_name: money-news-llm-server
+    command:
+      [
+        "uvicorn",
+        "app.main:app",
+        "--host",
+        "0.0.0.0",
+        "--port",
+        "8000",
+        "--reload",
+      ]
+    env_file:
+      - ./llm-server/.env
+    environment:
+      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-money}:${POSTGRES_PASSWORD:?.env 에 POSTGRES_PASSWORD 가 없습니다}@db:5432/${POSTGRES_DB:-money_news}
+      APP_SERVER_URL: http://app-server:8000
+    ports:
+      - "8001:8000"
+    volumes:
+      - ./llm-server/app:/app/app
+
+  client:
+    build: ./client
+    container_name: money-news-client
+    environment:
+      VITE_API_PROXY_TARGET: http://app-server:8000
+    ports:
+      - "5173:5173"
+    volumes:
+      - ./client:/app
+      # 호스트 node_modules 가 컨테이너 것을 덮지 않도록 익명 볼륨으로 가린다.
+      - /app/node_modules
+    depends_on:
+      - app-server
+    restart: unless-stopped
+
+volumes:
+  money-news-pgdata:
