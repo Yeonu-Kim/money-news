@@ -16,6 +16,7 @@ FastAPI · pydantic-settings · SQLAlchemy 2.0 async · asyncpg · Alembic · ht
 ## 3. 디렉터리 구조
 
 ```
+alembic/               # DB 전체(llm_jobs 포함) 마이그레이션. 이 서버가 유일한 주인
 app/
   main.py              # FastAPI 앱, lifespan(consumer 시작/종료), 라우터 등록
   core/                # 횡단 관심사. modules 를 import 하지 않는다.
@@ -26,7 +27,7 @@ app/
     wake.py            # HttpWaker
   modules/
     llm_jobs/          # LLM 작업 dispatch/apply consumer + /internal/llm/wake
-    news/              # (예정) 뉴스 수집 · 조회
+    news/              # news 모델(스키마 주인). 조회 API 는 예정. 수집은 news-crawler 섹터
     users/             # (예정) 사용자 · 인증
     activity/          # (예정) 행동 로그
     recommendation/    # (예정) 카테고리 추천
