@@ -1,6 +1,6 @@
 # app-server
 
-앱 API 서버. 뉴스 · 사용자 행동 로그 · 카테고리 추천을 다루고, **앱 DB(`money_news`)의 주인**이다.
+앱 API 서버. 뉴스 · 사용자 행동 로그 · 카테고리 추천을 다루고, **앱 테이블의 주인**이다. DB(`money_news`)는 llm-server 와 함께 쓴다.
 아키텍처: [../docs/architecture/app-server.md](../docs/architecture/app-server.md)
 
 ## 명령어 (이 디렉터리에서)
@@ -21,10 +21,11 @@ uv run uvicorn app.main:app --reload --port 8000
 - 새 라우터는 `app/main.py` 에 `include_router` 로 등록한다.
 - 백그라운드 작업은 signal/consumer/trigger 패턴(`app/core/signals.py`)을 따른다. 새 루프를 직접 `create_task` 로 만들지 말고 `SignalConsumer` + `SignalTicker` 를 쓰고 lifespan 에 묶는다.
 
-## LLM DB 를 다룰 때
+## `llm_jobs` 를 다룰 때
 
-- `LlmSessionLocal` 로만 접근한다. 허용: `llm_jobs` INSERT, `sinked_at` · `apply_attempts` UPDATE. 그 외 컬럼은 llm-server 소유.
-- apply 는 `FOR UPDATE SKIP LOCKED` 로 잡고, 앱 DB 반영과 `sinked_at` 기록은 멱등해야 한다(같은 job 이 두 번 반영돼도 결과가 같게).
+- 같은 `AsyncSessionLocal` 로 접근한다. 허용: `llm_jobs` INSERT, `sinked_at` · `apply_attempts` UPDATE. 그 외 컬럼은 llm-server 소유.
+- apply 는 `FOR UPDATE SKIP LOCKED` 로 잡고, 앱 테이블 반영과 `sinked_at` 기록을 **한 트랜잭션**으로 묶는다. 반영 자체도 멱등하게 둔다(같은 job 이 두 번 반영돼도 결과가 같게).
+- 등록은 원본 행 저장과 `llm_jobs` INSERT 를 한 트랜잭션으로 묶을 수 있다.
 - INSERT 커밋 **뒤에** 깨운다(`waker.wake()`). 깨우기 실패는 무시한다.
 
 ## 코드 스타일
